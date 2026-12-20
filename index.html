@@ -138,17 +138,17 @@ function answerQuiz(btn,ok){if(selected!==null)return;selected=ok;btn.classList.
 function resetProgress(){if(confirm("Сбросить весь прогресс и опыт?")){state={done:[],xp:0,seen:0};save();renderWorld();renderList();document.getElementById("main").innerHTML="<h2>Прогресс сброшен</h2><p>Можно начать путешествие заново.</p>"}}
 const canvas=document.getElementById("game"),ctx=canvas.getContext("2d");
 const keys={left:false,right:false};let player={x:65,y:210,vy:0,w:22,h:30,on:false},cam=0;
-const portals=[230,510,790,1070,1350,1630];
+const portals=[210,490,770,1050,1330,1610,1890,2170,2450,2730,3010];
 function jump(){if(player.on){player.vy=-9.5;player.on=false}}
 function interact(){let i=portals.findIndex(x=>Math.abs(player.x-x)<58);if(i<0){document.getElementById("gamehint").textContent="Подойди ближе к порталу.";return}let z=zones[i];if(state.done.length<z.unlock-1&&z.unlock!==1){document.getElementById("gamehint").textContent="Портал закрыт. Изучи ещё вопросы.";return}document.getElementById("gamehint").textContent="Открыт регион: "+z.name;chooseGroup(z.g)}
 window.addEventListener("keydown",e=>{if(e.key==="ArrowLeft"||e.key.toLowerCase()==="a")keys.left=true;if(e.key==="ArrowRight"||e.key.toLowerCase()==="d")keys.right=true;if(e.key===" "||e.key==="ArrowUp")jump();if(e.key.toLowerCase()==="e")interact()});
 window.addEventListener("keyup",e=>{if(e.key==="ArrowLeft"||e.key.toLowerCase()==="a")keys.left=false;if(e.key==="ArrowRight"||e.key.toLowerCase()==="d")keys.right=false});
 function drawGame(){let w=canvas.width,h=canvas.height;ctx.clearRect(0,0,w,h);let sky=ctx.createLinearGradient(0,0,0,h);sky.addColorStop(0,"#294a43");sky.addColorStop(1,"#b58a54");ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);ctx.fillStyle="#e9c875";ctx.beginPath();ctx.arc(790,58,25,0,7);ctx.fill();ctx.save();ctx.translate(-cam,0);
-for(let i=0;i<22;i++){let x=i*95;ctx.fillStyle=i%2?"#284735":"#31543a";ctx.fillRect(x,135,58,90);ctx.fillStyle="#426b42";ctx.fillRect(x-14,125,84,24)}
-ctx.fillStyle="#70513a";ctx.fillRect(0,240,1900,60);ctx.fillStyle="#8d7046";for(let x=0;x<1900;x+=24)ctx.fillRect(x,240,18,5);
+for(let i=0;i<36;i++){let x=i*95;ctx.fillStyle=i%2?"#284735":"#31543a";ctx.fillRect(x,135,58,90);ctx.fillStyle="#426b42";ctx.fillRect(x-14,125,84,24)}
+ctx.fillStyle="#70513a";ctx.fillRect(0,240,3300,60);ctx.fillStyle="#8d7046";for(let x=0;x<3300;x+=24)ctx.fillRect(x,240,18,5);
 portals.forEach((x,i)=>{let z=zones[i],open=state.done.length>=z.unlock-1||z.unlock===1;ctx.fillStyle=open?"#c59b4e":"#5b6358";ctx.fillRect(x-25,180,50,60);ctx.fillStyle=open?"#79c4a0":"#59665b";ctx.fillRect(x-17,188,34,52);ctx.fillStyle="#fff0bc";ctx.font="12px monospace";ctx.textAlign="center";ctx.fillText(z.e+" "+z.name.slice(0,13),x,170)});
 ctx.fillStyle="#d6b17a";ctx.fillRect(player.x,player.y,player.w,player.h);ctx.fillStyle="#253b2d";ctx.fillRect(player.x+3,player.y+3,16,10);ctx.fillStyle="#f0d7a4";ctx.fillRect(player.x+7,player.y+8,3,3);ctx.fillRect(player.x+14,player.y+8,3,3);ctx.fillStyle="#6a4930";ctx.fillRect(player.x+3,player.y+player.h-5,6,8);ctx.fillRect(player.x+14,player.y+player.h-5,6,8);ctx.restore();ctx.fillStyle="#f6edce";ctx.font="13px monospace";ctx.textAlign="left";ctx.fillText("Земли Кодекса · "+Math.floor(player.x)+" м",14,22)}
-function tick(){player.x=Math.max(0,Math.min(1860,player.x+(keys.right?3:0)-(keys.left?3:0)));player.vy+=.45;player.y+=player.vy;if(player.y+player.h>=240){player.y=210;player.vy=0;player.on=true}else player.on=false;cam=Math.max(0,Math.min(940,player.x-330));drawGame();requestAnimationFrame(tick)}
+function tick(){player.x=Math.max(0,Math.min(3260,player.x+(keys.right?3:0)-(keys.left?3:0)));player.vy+=.45;player.y+=player.vy;if(player.y+player.h>=240){player.y=210;player.vy=0;player.on=true}else player.on=false;cam=Math.max(0,Math.min(2340,player.x-330));drawGame();requestAnimationFrame(tick)}
 tick();
 renderWorld();renderList();updateHud();
 </script></body></html>
