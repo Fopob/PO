@@ -72,3 +72,23 @@ $("touchInteract").addEventListener("pointerdown",e=>{e.preventDefault();interac
 canvas.addEventListener("pointerdown",e=>{if(!("ontouchstart"in window)) {let r=canvas.getBoundingClientRect(),tx=e.clientX-r.left+camera.x,ty=e.clientY-r.top+camera.y;let target=[...npcs,...buildings].map(o=>({...o,d:Math.hypot(tx-(o.x+(o.w?o.w/2:0)),ty-(o.y+(o.h?o.h/2:0)))})).sort((a,b)=>a.d-b.d)[0];if(target&&target.d<150){let x=target.x+(target.w?target.w/2:0),y=target.y+(target.h?target.h/2:0);let dx=player.x-x,dy=player.y-y,l=Math.hypot(dx,dy)||1;player.x=x+dx/l*65;player.y=y+dy/l*65;}}});
 function loopStart(){updateHud();requestAnimationFrame(frame);$("questPanel").innerHTML='<b>Знакомство с академией</b><p>Найди наставника на площади и поговори с ним.</p>'}
 loopStart();
+// Fix interaction range: measure distance to the nearest point on a building,
+// not to its centre (which could be unreachable behind the collision boundary).
+function getNearest(){
+  let best=null,dist=Infinity;
+  for(const o of [...npcs,...buildings]){
+    let x,y,d;
+    if(o.w&&o.h){x=Math.max(o.x,Math.min(player.x,o.x+o.w));y=Math.max(o.y,Math.min(player.y,o.y+o.h));d=Math.hypot(player.x-x,player.y-y)}
+    else{x=o.x;y=o.y;d=Math.hypot(player.x-x,player.y-y)}
+    if(d<dist){best=o;dist=d}
+  }
+  return best?{...best,x:best.w?Math.max(best.x,Math.min(player.x,best.x+best.w)):best.x,y:best.h?Math.max(best.y,Math.min(player.y,best.y+best.h)):best.y,distance:dist}:null;
+}
+// NPC lesson links now use the actual subject groups rather than NPC IDs.
+function npcDialog(n){
+  $("hudTask").textContent="Взаимодействие · "+n.name;
+  const groups={mentor:"Основы",judge:"Суды",officer:"МВД и полиция",prosecutorNpc:"Прокуратура",librarian:"ALL",investigator:"Расследование",guardNpc:"Росгвардия"};
+  const group=groups[n.id]||"ALL";
+  const actions='<div class="action-row"><button class="game-btn primary" onclick="startRegionLesson(\''+group+'\')">Изучить темы района</button><button class="game-btn" onclick="giveQuest(\''+n.id+'\')">Поручение</button><button class="game-btn" onclick="closeInteraction()">Продолжить прогулку</button></div>';
+  showPanel('<div class="npc-heading"><div class="npc-face">'+n.emoji+'</div><div><h2>'+n.name+'</h2><small>'+n.role+'</small></div></div><p>'+n.text+'</p>'+actions);
+}
