@@ -1,13 +1,37 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#17251e"><title>Хроники Правосудия — учебная 2D-игра</title>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111a24">
+<title>Хроники Правосудия — Академия Закона</title>
 <link rel="stylesheet" href="css/style.css">
-</head><body><div class="wrap">
-<header class="top"><div class="brand">⚖ ХРОНИКИ ПРАВОСУДИЯ</div><div class="hud"><span class="pill" id="xp">✦ 0 опыта</span><span class="pill" id="done">📜 0 / 97 изучено</span><span class="pill" id="rank">Ранг: Новичок</span></div></header>
-<section class="hero"><h1>Путь Закона</h1><p>Осколки Кодекса рассеяны по одиннадцати землям. Исследуй мир, изучай правоохранительную систему России, возвращай знания в Архив и готовься к зачёту. Твоя цель — собрать Кодекс Правосудия и подготовиться к зачёту.</p><div class="eyebrow">ИНТЕРАКТИВНАЯ УЧЕБНАЯ RPG · 96 ВОПРОСОВ</div><div class="actions"><button class="primary" onclick="startStory()">▶ Продолжить приключение</button><button onclick="startReview()">↻ Повторить сложное</button><button onclick="setMode('quiz')">⚔ Испытание знаний</button><button onclick="setMode('study')">📖 Режим конспекта</button></div></section><section class="dash"><div class="dashitem"><b id="dashDone">0/96</b><span>изучено</span></div><div class="dashitem"><b id="dashMastery">0%</b><span>освоение</span></div><div class="dashitem"><b id="dashDue">0</b><span>к повторению</span></div><div class="dashitem"><b id="dashZones">1/11</b><span>открыто земель</span></div></section>
-<section class="gamebox"><div class="gamebar">🕹️ 2D-мир · A/D или ←/→ — движение, Space — прыжок, E — взаимодействие.</div><canvas id="game" class="gamecanvas" width="960" height="300"></canvas><div class="gamecontrols"><button onclick="moveStep(-1)">◀ Шаг</button><button onclick="moveStep(1)">Шаг ▶</button><button onclick="jump()">Прыжок ⤒</button><button onclick="interact()">E · Взаимодействие</button><span class="meta" id="gamehint">Исследуй мир и найди хранителей.</span></div></section><div class="world" id="world"></div>
-<div class="layout"><aside class="side"><h3>📚 Кодекс знаний</h3><input class="search" id="search" placeholder="Поиск по вопросам…" oninput="renderList()"><div id="nav"></div><hr style="border-color:#3e5544"><button onclick="setMode('study')">Карточки для изучения</button><button onclick="setMode('quiz')">Случайный тест</button><button onclick="resetProgress()">Сбросить прогресс</button></aside>
-<main class="main" id="main"><div class="npc">Хранитель Архива</div><h2>Добро пожаловать, исследователь!</h2><p>Выбери регион или начни путешествие. Каждый правильный ответ приносит опыт и помогает открыть следующую область.</p><p class="meta">Подсказка: сначала прочитай ответ, затем отметь карточку как изученную. В испытании нужно выбрать верный ответ.</p></main></div>
-<div class="footer">Учебный проект. Ответы — краткий конспект, а не индивидуальная юридическая консультация. Перед зачётом сверяй редакции норм на Официальном интернет-портале правовой информации. Сохранение прогресса работает в браузере на этом устройстве.</div>
+</head>
+<body>
+<div class="app-shell">
+<header class="topbar">
+  <a class="brand" href="#" onclick="showHome();return false"><span class="brand-mark">§</span><span><b>ХРОНИКИ ПРАВОСУДИЯ</b><small>АКАДЕМИЯ ЗАКОНА</small></span></a>
+  <div class="top-stats"><span class="stat" id="xp">✦ 0 XP</span><span class="stat" id="rank">Новичок</span><span class="stat" id="done">0 / 96</span></div>
+</header>
+<section class="welcome">
+ <div><div class="eyebrow">ОБУЧАЮЩЕЕ ПРИКЛЮЧЕНИЕ · 11 РЕГИОНОВ · 96 ТЕМ</div><h1>Знание закона —<br><em>твоя суперсила.</em></h1>
+ <p>Исследуй академию, общайся с наставниками, выполняй учебные поручения и собирай Кодекс Правосудия. Каждый новый регион открывается благодаря знаниям.</p>
+ <div class="welcome-actions"><button class="btn primary" onclick="continueAdventure()">Продолжить путь <span>→</span></button><button class="btn ghost" onclick="showPractice()">Тренировка знаний</button></div></div>
+ <div class="welcome-art"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="book-emblem">§</div><div class="floating f1">📜</div><div class="floating f2">⚖️</div><div class="floating f3">✦</div></div>
+</section>
+<section class="progress-strip">
+ <div class="progress-heading"><div><span class="eyebrow">ТВОЙ ПРОГРЕСС</span><h2>Путь исследователя</h2></div><div class="level" id="level">Уровень 1</div></div>
+ <div class="progress-track"><span id="progressBar"></span></div>
+ <div class="progress-metrics"><div><b id="dashDone">0/96</b><small>тем изучено</small></div><div><b id="dashMastery">0%</b><small>освоение</small></div><div><b id="dashDue">0</b><small>пора повторить</small></div><div><b id="dashZones">1/11</b><small>регионов открыто</small></div></div>
+</section>
+<nav class="main-nav">
+ <button class="nav-item active" data-tab="world" onclick="navigate('world')">🗺️ Мир</button>
+ <button class="nav-item" data-tab="study" onclick="navigate('study')">📚 Кодекс</button>
+ <button class="nav-item" data-tab="practice" onclick="navigate('practice')">🧩 Практика</button>
+ <button class="nav-item" data-tab="dictionary" onclick="navigate('dictionary')">📖 Справочник</button>
+ <button class="nav-item" data-tab="achievements" onclick="navigate('achievements')">🏅 Достижения</button>
+</nav>
+<main id="view"></main>
+<footer>Учебный проект. Материалы предназначены для подготовки по дисциплине «Правоохранительные органы» и не заменяют проверку действующих редакций нормативных актов.</footer>
 </div>
-<script src="js/data.js"></script>
-<script src="js/app.js"></script></body></html>
+<script src="js/data.js"></script><script src="js/app.js"></script>
+</body></html>
