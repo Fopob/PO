@@ -1,37 +1,7 @@
 <!doctype html>
-<html lang="ru">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#111a24">
-<title>Хроники Правосудия — Академия Закона</title>
-<link rel="stylesheet" href="css/style.css">
-</head>
-<body>
-<div class="app-shell">
-<header class="topbar">
-  <a class="brand" href="#" onclick="showHome();return false"><span class="brand-mark">§</span><span><b>ХРОНИКИ ПРАВОСУДИЯ</b><small>АКАДЕМИЯ ЗАКОНА</small></span></a>
-  <div class="top-stats"><span class="stat" id="xp">✦ 0 XP</span><span class="stat" id="rank">Новичок</span><span class="stat" id="done">0 / 96</span></div>
-</header>
-<section class="welcome">
- <div><div class="eyebrow">ОБУЧАЮЩЕЕ ПРИКЛЮЧЕНИЕ · 11 РЕГИОНОВ · 96 ТЕМ</div><h1>Знание закона —<br><em>твоя суперсила.</em></h1>
- <p>Исследуй академию, общайся с наставниками, выполняй учебные поручения и собирай Кодекс Правосудия. Каждый новый регион открывается благодаря знаниям.</p>
- <div class="welcome-actions"><button class="btn primary" onclick="continueAdventure()">Продолжить путь <span>→</span></button><button class="btn ghost" onclick="showPractice()">Тренировка знаний</button></div></div>
- <div class="welcome-art"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="book-emblem">§</div><div class="floating f1">📜</div><div class="floating f2">⚖️</div><div class="floating f3">✦</div></div>
-</section>
-<section class="progress-strip">
- <div class="progress-heading"><div><span class="eyebrow">ТВОЙ ПРОГРЕСС</span><h2>Путь исследователя</h2></div><div class="level" id="level">Уровень 1</div></div>
- <div class="progress-track"><span id="progressBar"></span></div>
- <div class="progress-metrics"><div><b id="dashDone">0/96</b><small>тем изучено</small></div><div><b id="dashMastery">0%</b><small>освоение</small></div><div><b id="dashDue">0</b><small>пора повторить</small></div><div><b id="dashZones">1/11</b><small>регионов открыто</small></div></div>
-</section>
-<nav class="main-nav">
- <button class="nav-item active" data-tab="world" onclick="navigate('world')">🗺️ Мир</button>
- <button class="nav-item" data-tab="study" onclick="navigate('study')">📚 Кодекс</button>
- <button class="nav-item" data-tab="practice" onclick="navigate('practice')">🧩 Практика</button>
- <button class="nav-item" data-tab="dictionary" onclick="navigate('dictionary')">📖 Справочник</button>
- <button class="nav-item" data-tab="achievements" onclick="navigate('achievements')">🏅 Достижения</button>
-</nav>
-<main id="view"></main>
-<footer>Учебный проект. Материалы предназначены для подготовки по дисциплине «Правоохранительные органы» и не заменяют проверку действующих редакций нормативных актов.</footer>
-</div>
-<script src="js/data.js"></script><script src="js/app.js"></script>
-</body></html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#111a24"><title>Хроники Правосудия — Открытый мир</title><link rel="stylesheet" href="css/style.css"></head>
+<body class="game-body">
+<header class="game-hud"><a class="game-brand" href="#" onclick="return false"><span>§</span><b>ХРОНИКИ ПРАВОСУДИЯ</b></a><div class="hud-center"><span id="hudZone">Центральная площадь</span><span id="hudTask">Поговори с наставником</span></div><div class="hud-stats"><span id="xp">✦ 0 XP</span><span id="rank">Новичок</span><span id="done">0 / 96</span></div></header>
+<main class="game-layout"><section class="world-wrap"><canvas id="world" aria-label="Игровой мир"></canvas><div class="world-vignette"></div><div class="location-toast" id="locationToast">Центральная площадь</div><div class="interact-hint" id="interactHint">Подойди к персонажу или зданию</div><div class="controls-hint">WASD / ← ↑ → ↓ — движение · E / ПРОБЕЛ — взаимодействие · Shift — бег</div><div class="touch-controls"><button data-move="up">▲</button><div><button data-move="left">◀</button><button data-move="down">▼</button><button data-move="right">▶</button></div><button id="touchInteract">E</button></div><div class="interaction-panel hidden" id="interactionPanel"><button class="panel-close" onclick="closeInteraction()">×</button><div id="interactionContent"></div></div><div class="world-help"><button onclick="toggleHelp()">?</button><div id="helpContent" class="hidden"><b>Как играть</b><p>Исследуй город, подходи к людям и зданиям. Нажми E, чтобы поговорить, принять поручение, открыть учебный материал или пройти испытание. Все действия выполняются прямо в игровом мире.</p></div></div></section>
+<aside class="game-sidebar"><div class="profile-card"><div class="profile-avatar">🧑‍🎓</div><div><b>Курсант Академии</b><small id="level">Уровень 1 · Новичок</small></div></div><div class="side-section"><div class="side-title">ТЕКУЩЕЕ ПОРУЧЕНИЕ</div><div id="questPanel" class="quest-panel"><b>Знакомство с академией</b><p>Найди наставника на площади и поговори с ним.</p></div></div><div class="side-section"><div class="side-title">КОДЕКС ЗНАНИЙ</div><div class="side-progress"><div><b id="sideDone">0 / 96</b><small>изучено</small></div><div class="side-bar"><span id="sideBar"></span></div></div><div id="recentTopics" class="recent-topics">Пока нет изученных тем.</div></div><div class="side-section"><div class="side-title">КАРТА ГОРОДА</div><div class="map-card"><canvas id="miniMap" width="220" height="160"></canvas><small>Исследуй районы — здания и персонажи ждут тебя в городе.</small></div></div><div class="side-section"><div class="side-title">УПРАВЛЕНИЕ</div><p class="side-controls">⌨ WASD / стрелки — движение<br>⇧ Shift — быстрее<br>Ⓔ E / пробел — взаимодействие<br>📱 На телефоне — кнопки на экране</p></div></aside></main>
+<script src="js/data.js"></script><script src="js/app.js"></script></body></html>
