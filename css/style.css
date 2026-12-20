@@ -26,3 +26,17 @@
 .memory-card:not(:disabled):hover{border-color:#f0d18a;filter:brightness(1.13)}
 .memory-card.matched{background:#285b4a;border-color:#78c7a6;color:#e4ffef;opacity:.85}
 @media(max-width:600px){.world-games-button{top:52px;left:10px;padding:8px 11px;font-size:10px}.mini-menu{grid-template-columns:1fr}.mini-tile{display:grid;grid-template-columns:36px 1fr;align-items:center;gap:2px 8px}.mini-tile>span{grid-row:span 2}.mini-tile small{grid-column:2}.memory-card{min-height:72px;font-size:9px}.interaction-panel{max-height:84%;}}
+
+/* Pixel-art inspired dark-fantasy presentation */
+:root{--bg:#111923;--panel:#1a2934;--line:#4b5c62;--gold:#e9c77d;--mint:#8bd2b1}
+.game-hud{background:linear-gradient(180deg,#1a2935,#111b25);border-bottom:2px solid #6d624e;box-shadow:0 3px 0 #090f16}
+.game-brand span{border-radius:4px;box-shadow:inset 0 0 0 2px #b89a5c55,0 0 16px #e6c27a22}
+.profile-card,.quest-panel,.map-card,.side-section{border-radius:5px}
+.game-sidebar{background:linear-gradient(180deg,#1b2b37,#111d27);border-left:2px solid #4b5b5c}
+.interaction-panel{border:2px solid #8e7953;border-radius:5px;background:linear-gradient(145deg,#243744f5,#15232ff7);box-shadow:0 0 0 3px #101820aa,0 18px 60px #000b}
+.game-hud,.game-sidebar,.interaction-panel,.quest-panel,.profile-card{image-rendering:pixelated}
+.world-vignette{background:radial-gradient(ellipse at center,transparent 48%,#10172222 100%);pointer-events:none}
+.controls-hint,.location-toast,.interact-hint{border:1px solid #c5aa6d55;border-radius:3px;background:#15232ddd;box-shadow:0 3px 0 #080f15aa}
+.game-sidebar .side-title{letter-spacing:.16em;color:#e3c17b}
+button{ -webkit-tap-highlight-color:transparent}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
