@@ -32,19 +32,75 @@ window.addEventListener("resize",resize);resize();
 function hash(x,y){let n=Math.sin(x*127.1+y*311.7)*43758.5453;return n-Math.floor(n)}
 function isRoad(x,y){return streets.some(s=>x>=s.x&&x<=s.x+s.w&&y>=s.y&&y<=s.y+s.h)}
 function blocked(x,y){if(x<25||y<25||x>MAP_W*TILE-25||y>MAP_H*TILE-25)return true;for(const b of buildings)if(x>b.x-18&&x<b.x+b.w+18&&y>b.y-15&&y<b.y+b.h+10)return true;for(let ty=Math.max(2,Math.floor(y/TILE)-1);ty<=Math.min(MAP_H-3,Math.floor(y/TILE)+1);ty++)for(let tx=Math.max(2,Math.floor(x/TILE)-1);tx<=Math.min(MAP_W-3,Math.floor(x/TILE)+1);tx++){if(hash(tx,ty)>.91){let px=tx*TILE+24,py=ty*TILE+24;if(Math.hypot(x-px,y-py)<24)return true}}return false}
-function drawTree(x,y){ctx.fillStyle="#183b2c";ctx.beginPath();ctx.ellipse(x,y+9,17,11,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#2e7048";ctx.beginPath();ctx.arc(x,y-5,17,0,Math.PI*2);ctx.fill();ctx.fillStyle="#46865a";ctx.beginPath();ctx.arc(x-5,y-10,9,0,Math.PI*2);ctx.fill();ctx.fillStyle="#79583c";ctx.fillRect(x-3,y+5,6,13)}
-function drawBuilding(b){
-const x=b.x-camera.x,y=b.y-camera.y;
-ctx.fillStyle="#15231c55";ctx.fillRect(x+9,y+12,b.w,b.h);
-ctx.fillStyle=b.color;ctx.fillRect(x,y+25,b.w,b.h-25);
-ctx.fillStyle=b.roof;ctx.beginPath();ctx.moveTo(x-13,y+35);ctx.lineTo(x+b.w/2,y-22);ctx.lineTo(x+b.w+13,y+35);ctx.closePath();ctx.fill();
-ctx.fillStyle="#e8d8ae";for(let wx=b.x+24;wx<b.x+b.w-15;wx+=45){const lx=wx-camera.x;ctx.fillRect(lx,y+62,23,30);ctx.fillRect(lx,y+112,23,30)}
-ctx.fillStyle="#4a3b31";ctx.fillRect(x+b.w/2-18,y+b.h-55,36,55);
-ctx.fillStyle="#fff0c4";ctx.font="bold 13px Manrope";ctx.textAlign="center";ctx.fillText(b.icon+" "+b.label,x+b.w/2,y+b.h+20);ctx.textAlign="left";
+function drawTree(x,y){
+  // Layered pixel-art canopy with chunky highlights and a readable trunk.
+  ctx.fillStyle="#172b25";ctx.fillRect(x-5,y+5,10,19);
+  ctx.fillStyle="#2b4934";ctx.fillRect(x-14,y+7,28,8);ctx.fillRect(x-10,y-9,20,20);
+  ctx.fillStyle="#376b45";ctx.fillRect(x-17,y-5,34,13);ctx.fillRect(x-11,y-15,22,10);ctx.fillRect(x-7,y-21,14,7);
+  ctx.fillStyle="#61965a";ctx.fillRect(x-10,y-13,8,5);ctx.fillRect(x+3,y-7,7,5);ctx.fillRect(x-15,y+1,6,5);
+  ctx.fillStyle="#8bb66b";ctx.fillRect(x-7,y-18,4,3);
+  ctx.fillStyle="#213c2d";ctx.fillRect(x-15,y+8,30,3);
 }
-function drawNpc(n){let x=n.x-camera.x,y=n.y-camera.y;ctx.fillStyle="#0005";ctx.beginPath();ctx.ellipse(x,y+15,14,6,0,0,Math.PI*2);ctx.fill();ctx.fillStyle=n.color;ctx.beginPath();ctx.arc(x,y-4,12,0,Math.PI*2);ctx.fill();ctx.fillStyle="#27313a";ctx.fillRect(x-9,y+7,18,18);ctx.font="18px sans-serif";ctx.textAlign="center";ctx.fillText(n.emoji,x,y+3);ctx.font="10px Manrope";ctx.fillStyle="#fff";ctx.fillText(n.name,x,y-24);ctx.textAlign="left"}
-function drawPlayer(){let x=player.x-camera.x,y=player.y-camera.y;ctx.fillStyle="#0006";ctx.beginPath();ctx.ellipse(x,y+17,15,7,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#e7c77f";ctx.beginPath();ctx.arc(x,y-5,12,0,Math.PI*2);ctx.fill();ctx.fillStyle="#315b78";ctx.fillRect(x-10,y+6,20,19);ctx.fillStyle="#e5e9e9";ctx.fillRect(x-6,y+24,5,9);ctx.fillRect(x+2,y+24,5,9);ctx.fillStyle="#253746";ctx.fillRect(x-8,y-7,16,5)}
-function render(){ctx.clearRect(0,0,viewW,viewH);let sx=Math.max(0,Math.floor(camera.x/TILE)-1),ex=Math.min(MAP_W,Math.ceil((camera.x+viewW)/TILE)+1),sy=Math.max(0,Math.floor(camera.y/TILE)-1),ey=Math.min(MAP_H,Math.ceil((camera.y+viewH)/TILE)+1);for(let ty=sy;ty<ey;ty++)for(let tx=sx;tx<ex;tx++){let x=tx*TILE-camera.x,y=ty*TILE-camera.y;ctx.fillStyle=hash(tx,ty)>.5?"#477d55":"#42764f";ctx.fillRect(x,y,TILE+1,TILE+1);if(hash(tx+9,ty+3)>.84){ctx.fillStyle="#78a96b";ctx.fillRect(x+8,y+12,3,3)}}for(const s of streets){ctx.fillStyle="#b6a17b";ctx.fillRect(s.x-camera.x,s.y-camera.y,s.w,s.h);ctx.fillStyle="#d4c29c";if(s.h>s.w){for(let y=s.y+10;y<s.y+s.h;y+=42)ctx.fillRect(s.x+s.w/2-2-camera.x,y-camera.y,4,22)}else for(let x=s.x+10;x<s.x+s.w;x+=42)ctx.fillRect(x-camera.x,s.y+s.h/2-2-camera.y,22,4)}for(let ty=sy;ty<ey;ty++)for(let tx=sx;tx<ex;tx++){if(hash(tx,ty)>.91&&!isRoad(tx*TILE+24,ty*TILE+24)){let x=tx*TILE+24-camera.x,y=ty*TILE+24-camera.y;if(x>-40&&x<viewW+40&&y>-40&&y<viewH+40)drawTree(x,y)}}buildings.forEach(drawBuilding);npcs.forEach(drawNpc);drawPlayer();if(near){let x=near.x-camera.x,y=near.y-camera.y;ctx.strokeStyle="#f1d48b";ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,32+Math.sin(Date.now()/180)*3,0,Math.PI*2);ctx.stroke()}drawMini()}
+function drawBuilding(b){
+ const x=Math.round(b.x-camera.x),y=Math.round(b.y-camera.y),w=b.w,h=b.h;
+ // Ground shadow and stone foundation.
+ ctx.fillStyle="#101b1b88";ctx.fillRect(x+10,y+h-2,w,13);
+ ctx.fillStyle="#26343a";ctx.fillRect(x-3,y+22,w+6,h-15);
+ ctx.fillStyle=b.color;ctx.fillRect(x,y+24,w,h-29);
+ ctx.fillStyle="#ffffff18";ctx.fillRect(x+5,y+30,w-10,5);
+ ctx.fillStyle="#5b5148";ctx.fillRect(x-8,y+28,w+16,8);
+ // Roof: layered silhouette, fascia and pixel highlights.
+ ctx.fillStyle="#202b35";ctx.beginPath();ctx.moveTo(x-17,y+34);ctx.lineTo(x+w/2,y-31);ctx.lineTo(x+w+17,y+34);ctx.closePath();ctx.fill();
+ ctx.fillStyle=b.roof;ctx.beginPath();ctx.moveTo(x-11,y+30);ctx.lineTo(x+w/2,y-25);ctx.lineTo(x+w+11,y+30);ctx.closePath();ctx.fill();
+ ctx.fillStyle="#ffffff24";ctx.beginPath();ctx.moveTo(x+w/2,y-20);ctx.lineTo(x+w/2+5,y-14);ctx.lineTo(x+w-4,y+27);ctx.lineTo(x+w-15,y+27);ctx.closePath();ctx.fill();
+ ctx.fillStyle="#d8bd83";ctx.fillRect(x-8,y+31,w+16,5);
+ // Windows with deep frames, mullions and warm interior glow.
+ const cols=Math.max(2,Math.floor(w/76));
+ for(let row=0;row<2;row++)for(let i=0;i<cols;i++){
+  const wx=x+20+i*((w-48)/(cols-1)),wy=y+59+row*48;
+  ctx.fillStyle="#28343b";ctx.fillRect(wx-2,wy-2,27,34);
+  ctx.fillStyle="#d6b66f";ctx.fillRect(wx,wy,23,30);
+  ctx.fillStyle="#f8dfa0";ctx.fillRect(wx+3,wy+3,7,22);
+  ctx.fillStyle="#8b7758";ctx.fillRect(wx+10,wy,2,30);ctx.fillRect(wx,wy+14,23,2);
+ }
+ // Entrance, steps and sign.
+ ctx.fillStyle="#312d31";ctx.fillRect(x+w/2-21,y+h-61,42,61);
+ ctx.fillStyle="#785b43";ctx.fillRect(x+w/2-16,y+h-56,32,56);
+ ctx.fillStyle="#e9c982";ctx.fillRect(x+w/2+8,y+h-31,3,3);
+ ctx.fillStyle="#8e8b7b";ctx.fillRect(x+w/2-27,y+h-4,54,6);
+ ctx.fillStyle="#fff0c4";ctx.font="bold 13px Manrope";ctx.textAlign="center";
+ ctx.shadowColor="#111";ctx.shadowBlur=5;ctx.fillText(b.icon+" "+b.label,x+w/2,y+h+23);ctx.shadowBlur=0;ctx.textAlign="left";
+}
+function drawNpc(n){
+ const x=Math.round(n.x-camera.x),y=Math.round(n.y-camera.y);
+ ctx.fillStyle="#10171988";ctx.fillRect(x-12,y+15,24,5);
+ ctx.fillStyle="#202b35";ctx.fillRect(x-9,y+7,18,19);
+ ctx.fillStyle=n.color;ctx.fillRect(x-11,y+5,22,15);
+ ctx.fillStyle="#ffffff30";ctx.fillRect(x-8,y+7,5,9);
+ ctx.fillStyle="#d7ad82";ctx.fillRect(x-8,y-10,16,16);
+ ctx.fillStyle="#2a2527";ctx.fillRect(x-9,y-12,18,5);ctx.fillRect(x-10,y-8,4,5);
+ ctx.font="17px sans-serif";ctx.textAlign="center";ctx.fillText(n.emoji,x,y+3);
+ ctx.font="bold 10px Manrope";ctx.fillStyle="#fff";ctx.shadowColor="#111";ctx.shadowBlur=4;ctx.fillText(n.name,x,y-23);ctx.shadowBlur=0;ctx.textAlign="left";
+}
+function drawPlayer(){
+ const x=Math.round(player.x-camera.x),y=Math.round(player.y-camera.y),step=Math.sin(player.walk||0)*2;
+ ctx.fillStyle="#111a1b99";ctx.fillRect(x-14,y+17,28,6);
+ // Boots, coat, shoulder highlights and face.
+ ctx.fillStyle="#222b37";ctx.fillRect(x-9,y+23+step,7,10);ctx.fillRect(x+2,y+23-step,7,10);
+ ctx.fillStyle="#284a64";ctx.fillRect(x-11,y+5,22,21);
+ ctx.fillStyle="#477795";ctx.fillRect(x-8,y+7,6,13);
+ ctx.fillStyle="#d7bd85";ctx.fillRect(x-12,y+5,24,5);
+ ctx.fillStyle="#d7a77e";ctx.fillRect(x-9,y-12,18,18);
+ ctx.fillStyle="#342a2b";ctx.fillRect(x-10,y-15,20,6);ctx.fillRect(x-11,y-10,4,7);
+ ctx.fillStyle="#f0d7b4";ctx.fillRect(x-5,y-5,3,2);ctx.fillRect(x+3,y-5,3,2);
+ ctx.fillStyle="#d9c18c";ctx.fillRect(x-2,y+10,4,12);
+}
+function render(){ctx.clearRect(0,0,viewW,viewH);let sx=Math.max(0,Math.floor(camera.x/TILE)-1),ex=Math.min(MAP_W,Math.ceil((camera.x+viewW)/TILE)+1),sy=Math.max(0,Math.floor(camera.y/TILE)-1),ey=Math.min(MAP_H,Math.ceil((camera.y+viewH)/TILE)+1);for(let ty=sy;ty<ey;ty++)for(let tx=sx;tx<ex;tx++){let x=tx*TILE-camera.x,y=ty*TILE-camera.y;ctx.fillStyle=hash(tx,ty)>.5?"#477d55":"#42764f";ctx.fillRect(x,y,TILE+1,TILE+1);if(hash(tx+9,ty+3)>.84){ctx.fillStyle="#78a96b";ctx.fillRect(x+8,y+12,3,3)}}for(const s of streets){ctx.fillStyle="#b6a17b";ctx.fillRect(s.x-camera.x,s.y-camera.y,s.w,s.h);ctx.fillStyle="#d4c29c";if(s.h>s.w){for(let y=s.y+10;y<s.y+s.h;y+=42)ctx.fillRect(s.x+s.w/2-2-camera.x,y-camera.y,4,22)}else for(let x=s.x+10;x<s.x+s.w;x+=42)ctx.fillRect(x-camera.x,s.y+s.h/2-2-camera.y,22,4)}for(let ty=sy;ty<ey;ty++)for(let tx=sx;tx<ex;tx++){if(hash(tx,ty)>.91&&!isRoad(tx*TILE+24,ty*TILE+24)){let x=tx*TILE+24-camera.x,y=ty*TILE+24-camera.y;if(x>-40&&x<viewW+40&&y>-40&&y<viewH+40)drawTree(x,y)}}buildings.forEach(drawBuilding);npcs.forEach(drawNpc);drawPlayer();
+ // Subtle atmospheric dusk tint, edge vignette and sparse firefly pixels.
+ ctx.fillStyle="#17213b18";ctx.fillRect(0,0,viewW,viewH);
+ for(let i=0;i<22;i++){const wx=(i*173+Math.floor(Date.now()/90)*(i%3+1))%(MAP_W*TILE),wy=(i*257+Math.floor(Date.now()/130)*(i%2+1))%(MAP_H*TILE),px=wx-camera.x,py=wy-camera.y;if(px>0&&px<viewW&&py>0&&py<viewH&&!isRoad(wx,wy)){ctx.fillStyle=i%3===0?"#f6d78a55":"#a8e8c344";ctx.fillRect(px,py,2,2)}}
+ const vg=ctx.createRadialGradient(viewW/2,viewH/2,Math.min(viewW,viewH)*.2,viewW/2,viewH/2,Math.max(viewW,viewH)*.72);vg.addColorStop(0,"#101a2400");vg.addColorStop(1,"#101a2455");ctx.fillStyle=vg;ctx.fillRect(0,0,viewW,viewH);
+ if(near){let x=near.x-camera.x,y=near.y-camera.y;ctx.strokeStyle="#f1d48b";ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,32+Math.sin(Date.now()/180)*3,0,Math.PI*2);ctx.stroke()}drawMini()}
 function drawMini(){mctx.fillStyle="#345d43";mctx.fillRect(0,0,220,160);mctx.fillStyle="#b6a17b";for(const s of streets)mctx.fillRect(s.x/(MAP_W*TILE)*220,s.y/(MAP_H*TILE)*160,s.w/(MAP_W*TILE)*220,s.h/(MAP_H*TILE)*160);mctx.fillStyle="#d5b77b";for(const b of buildings)mctx.fillRect(b.x/(MAP_W*TILE)*220,b.y/(MAP_H*TILE)*160,b.w/(MAP_W*TILE)*220,b.h/(MAP_H*TILE)*160);mctx.fillStyle="#fff";mctx.beginPath();mctx.arc(player.x/(MAP_W*TILE)*220,player.y/(MAP_H*TILE)*160,3,0,Math.PI*2);mctx.fill()}
 function getNearest(){let best=null,dist=100;for(const o of [...npcs,...buildings]){let x=o.x+(o.w?o.w/2:0),y=o.y+(o.h?o.h/2:0);let d=Math.hypot(player.x-x,player.y-y);if(d<dist){best=o;dist=d}}return best?{...best,distance:dist}:null}
 function regionAt(){let n=getNearest();return n?.name||"Центральная площадь"}
