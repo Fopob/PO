@@ -33,13 +33,27 @@ function hash(x,y){let n=Math.sin(x*127.1+y*311.7)*43758.5453;return n-Math.floo
 function isRoad(x,y){return streets.some(s=>x>=s.x&&x<=s.x+s.w&&y>=s.y&&y<=s.y+s.h)}
 function blocked(x,y){if(x<25||y<25||x>MAP_W*TILE-25||y>MAP_H*TILE-25)return true;for(const b of buildings)if(x>b.x-18&&x<b.x+b.w+18&&y>b.y-15&&y<b.y+b.h+10)return true;for(let ty=Math.max(2,Math.floor(y/TILE)-1);ty<=Math.min(MAP_H-3,Math.floor(y/TILE)+1);ty++)for(let tx=Math.max(2,Math.floor(x/TILE)-1);tx<=Math.min(MAP_W-3,Math.floor(x/TILE)+1);tx++){if(hash(tx,ty)>.91){let px=tx*TILE+24,py=ty*TILE+24;if(Math.hypot(x-px,y-py)<24)return true}}return false}
 function drawTree(x,y){
-  // Layered pixel-art canopy with chunky highlights and a readable trunk.
-  ctx.fillStyle="#172b25";ctx.fillRect(x-5,y+5,10,19);
-  ctx.fillStyle="#2b4934";ctx.fillRect(x-14,y+7,28,8);ctx.fillRect(x-10,y-9,20,20);
-  ctx.fillStyle="#376b45";ctx.fillRect(x-17,y-5,34,13);ctx.fillRect(x-11,y-15,22,10);ctx.fillRect(x-7,y-21,14,7);
-  ctx.fillStyle="#61965a";ctx.fillRect(x-10,y-13,8,5);ctx.fillRect(x+3,y-7,7,5);ctx.fillRect(x-15,y+1,6,5);
-  ctx.fillStyle="#8bb66b";ctx.fillRect(x-7,y-18,4,3);
-  ctx.fillStyle="#213c2d";ctx.fillRect(x-15,y+8,30,3);
+  // Layered canopy, visible roots and dappled leaf highlights.
+  ctx.fillStyle="#17251f";ctx.fillRect(x-7,y+7,14,21);
+  ctx.fillStyle="#3d3027";ctx.fillRect(x-5,y+8,10,18);
+  ctx.fillStyle="#604633";ctx.fillRect(x-3,y+10,4,14);
+  ctx.fillStyle="#253d2d";ctx.fillRect(x-17,y+17,10,4);ctx.fillRect(x+7,y+17,10,4);
+  ctx.fillStyle="#243e2d";ctx.fillRect(x-17,y-2,34,20);ctx.fillRect(x-12,y-13,24,24);
+  ctx.fillStyle="#315b3b";ctx.fillRect(x-20,y-5,40,15);ctx.fillRect(x-14,y-17,28,12);ctx.fillRect(x-8,y-23,16,8);
+  ctx.fillStyle="#47794a";ctx.fillRect(x-14,y-8,28,13);ctx.fillRect(x-9,y-18,18,10);ctx.fillRect(x+8,y-3,8,8);
+  ctx.fillStyle="#6b9b58";ctx.fillRect(x-12,y-13,7,5);ctx.fillRect(x+2,y-9,6,4);ctx.fillRect(x-18,y+1,6,4);ctx.fillRect(x+9,y+6,5,4);
+  ctx.fillStyle="#9fbd6a";ctx.fillRect(x-7,y-20,4,3);ctx.fillRect(x+5,y-12,3,3);
+  ctx.fillStyle="#1d3428";ctx.fillRect(x-18,y+13,36,4);
+}
+function drawGroundTile(tx,ty,x,y){
+  const h=hash(tx,ty),v=hash(tx+31,ty-17);
+  ctx.fillStyle=h>.5?"#477d55":"#42764f";ctx.fillRect(x,y,TILE+1,TILE+1);
+  // Soft soil patches and tiny grass blades.
+  if(v>.62){ctx.fillStyle="#355f43";ctx.fillRect(x+5+(v*19|0),y+7+(h*21|0),10,5);ctx.fillStyle="#56885a";ctx.fillRect(x+8+(h*17|0),y+9+(v*18|0),5,3)}
+  if(hash(tx+7,ty+29)>.79){ctx.fillStyle="#82a968";ctx.fillRect(x+12,y+30,2,5);ctx.fillRect(x+15,y+27,2,6);ctx.fillRect(x+18,y+31,2,4)}
+  const flower=hash(tx-13,ty+41);
+  if(flower>.965){const fx=x+12+(flower*23|0),fy=y+12+(h*20|0);ctx.fillStyle="#2e583b";ctx.fillRect(fx,fy+2,2,5);ctx.fillStyle=flower>.985?"#e9c6a4":"#e7d58d";ctx.fillRect(fx-2,fy,3,3);ctx.fillRect(fx+2,fy,3,3);ctx.fillRect(fx,fy-2,3,3);ctx.fillStyle="#f4e7b0";ctx.fillRect(fx,fy,2,2)}
+  if(hash(tx+53,ty-9)>.982){ctx.fillStyle="#35434a";ctx.fillRect(x+31,y+29,8,6);ctx.fillStyle="#718078";ctx.fillRect(x+32,y+28,5,3)}
 }
 function drawBuilding(b){
  const x=Math.round(b.x-camera.x),y=Math.round(b.y-camera.y),w=b.w,h=b.h;
@@ -124,7 +138,29 @@ function drawPlayer(){
  if(dir!=="up"){px(-13,4,4,10,"#263e4d");px(9,4,4,10,"#263e4d");}
  px(-2,3,4,4,"#f0d28b");
 }
-function render(){ctx.clearRect(0,0,viewW,viewH);let sx=Math.max(0,Math.floor(camera.x/TILE)-1),ex=Math.min(MAP_W,Math.ceil((camera.x+viewW)/TILE)+1),sy=Math.max(0,Math.floor(camera.y/TILE)-1),ey=Math.min(MAP_H,Math.ceil((camera.y+viewH)/TILE)+1);for(let ty=sy;ty<ey;ty++)for(let tx=sx;tx<ex;tx++){let x=tx*TILE-camera.x,y=ty*TILE-camera.y;ctx.fillStyle=hash(tx,ty)>.5?"#477d55":"#42764f";ctx.fillRect(x,y,TILE+1,TILE+1);if(hash(tx+9,ty+3)>.84){ctx.fillStyle="#78a96b";ctx.fillRect(x+8,y+12,3,3)}}for(const s of streets){ctx.fillStyle="#b6a17b";ctx.fillRect(s.x-camera.x,s.y-camera.y,s.w,s.h);ctx.fillStyle="#d4c29c";if(s.h>s.w){for(let y=s.y+10;y<s.y+s.h;y+=42)ctx.fillRect(s.x+s.w/2-2-camera.x,y-camera.y,4,22)}else for(let x=s.x+10;x<s.x+s.w;x+=42)ctx.fillRect(x-camera.x,s.y+s.h/2-2-camera.y,22,4)}for(let ty=sy;ty<ey;ty++)for(let tx=sx;tx<ex;tx++){if(hash(tx,ty)>.91&&!isRoad(tx*TILE+24,ty*TILE+24)){let x=tx*TILE+24-camera.x,y=ty*TILE+24-camera.y;if(x>-40&&x<viewW+40&&y>-40&&y<viewH+40)drawTree(x,y)}}buildings.forEach(drawBuilding);npcs.forEach(drawNpc);drawPlayer();
+function render(){ctx.clearRect(0,0,viewW,viewH);let sx=Math.max(0,Math.floor(camera.x/TILE)-1),ex=Math.min(MAP_W,Math.ceil((camera.x+viewW)/TILE)+1),sy=Math.max(0,Math.floor(camera.y/TILE)-1),ey=Math.min(MAP_H,Math.ceil((camera.y+viewH)/TILE)+1);
+ for(let ty=sy;ty<ey;ty++)for(let tx=sx;tx<ex;tx++)drawGroundTile(tx,ty,tx*TILE-camera.x,ty*TILE-camera.y);
+ // Roads gain darker shoulders, stone edging and a worn centre.
+ for(const s of streets){
+  const rx=s.x-camera.x,ry=s.y-camera.y;
+  ctx.fillStyle="#756b59";ctx.fillRect(rx-4,ry-4,s.w+8,s.h+8);
+  ctx.fillStyle="#9a896c";ctx.fillRect(rx,ry,s.w,s.h);
+  ctx.fillStyle="#c1ae88";ctx.fillRect(rx+3,ry+3,s.w-6,s.h-6);
+  ctx.fillStyle="#b09a73";
+  if(s.h>s.w){
+   for(let yy=s.y+8;yy<s.y+s.h;yy+=34){ctx.fillStyle="#8e8067";ctx.fillRect(s.x+8-camera.x,yy-camera.y,5,15);ctx.fillRect(s.x+s.w-13-camera.x,yy-camera.y,5,15)}
+   ctx.fillStyle="#d0bd96";for(let yy=s.y+12;yy<s.y+s.h;yy+=46)ctx.fillRect(s.x+s.w/2-2-camera.x,yy-camera.y,4,22);
+  }else{
+   for(let xx=s.x+8;xx<s.x+s.w;xx+=34){ctx.fillStyle="#8e8067";ctx.fillRect(xx-camera.x,s.y+8-camera.y,15,5);ctx.fillRect(xx-camera.x,s.y+s.h-13-camera.y,15,5)}
+   ctx.fillStyle="#d0bd96";for(let xx=s.x+12;xx<s.x+s.w;xx+=46)ctx.fillRect(xx-camera.x,s.y+s.h/2-2-camera.y,22,4);
+  }
+ }
+ // Trees and scattered low vegetation, seeded by map tile for stable placement.
+ for(let ty=sy;ty<ey;ty++)for(let tx=sx;tx<ex;tx++)if(hash(tx,ty)>.91&&!isRoad(tx*TILE+24,ty*TILE+24)){
+  const x=tx*TILE+24-camera.x,y=ty*TILE+24-camera.y;
+  if(x>-42&&x<viewW+42&&y>-45&&y<viewH+45)drawTree(x,y);
+ }
+ buildings.forEach(drawBuilding);npcs.forEach(drawNpc);drawPlayer();
  // Subtle atmospheric dusk tint, edge vignette and sparse firefly pixels.
  ctx.fillStyle="#17213b18";ctx.fillRect(0,0,viewW,viewH);
  for(let i=0;i<22;i++){const wx=(i*173+Math.floor(Date.now()/90)*(i%3+1))%(MAP_W*TILE),wy=(i*257+Math.floor(Date.now()/130)*(i%2+1))%(MAP_H*TILE),px=wx-camera.x,py=wy-camera.y;if(px>0&&px<viewW&&py>0&&py<viewH&&!isRoad(wx,wy)){ctx.fillStyle=i%3===0?"#f6d78a55":"#a8e8c344";ctx.fillRect(px,py,2,2)}}
