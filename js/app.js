@@ -45,15 +45,33 @@ function drawTree(x,y){
   ctx.fillStyle="#9fbd6a";ctx.fillRect(x-7,y-20,4,3);ctx.fillRect(x+5,y-12,3,3);
   ctx.fillStyle="#1d3428";ctx.fillRect(x-18,y+13,36,4);
 }
+function riverRow(tx){return 14+Math.round(Math.sin(tx*.17)*2+Math.sin(tx*.047)*1.3)}
+function pondDistance(tx,ty){return Math.hypot((tx-13)/4.4,(ty-41)/3.2)}
+function isPond(tx,ty){return pondDistance(tx,ty)<1}
+function isWater(tx,ty){return Math.abs(ty-riverRow(tx))<=1||isPond(tx,ty)}
 function drawGroundTile(tx,ty,x,y){
-  const h=hash(tx,ty),v=hash(tx+31,ty-17);
-  ctx.fillStyle=h>.5?"#477d55":"#42764f";ctx.fillRect(x,y,TILE+1,TILE+1);
-  // Soft soil patches and tiny grass blades.
-  if(v>.62){ctx.fillStyle="#355f43";ctx.fillRect(x+5+(v*19|0),y+7+(h*21|0),10,5);ctx.fillStyle="#56885a";ctx.fillRect(x+8+(h*17|0),y+9+(v*18|0),5,3)}
-  if(hash(tx+7,ty+29)>.79){ctx.fillStyle="#82a968";ctx.fillRect(x+12,y+30,2,5);ctx.fillRect(x+15,y+27,2,6);ctx.fillRect(x+18,y+31,2,4)}
-  const flower=hash(tx-13,ty+41);
-  if(flower>.965){const fx=x+12+(flower*23|0),fy=y+12+(h*20|0);ctx.fillStyle="#2e583b";ctx.fillRect(fx,fy+2,2,5);ctx.fillStyle=flower>.985?"#e9c6a4":"#e7d58d";ctx.fillRect(fx-2,fy,3,3);ctx.fillRect(fx+2,fy,3,3);ctx.fillRect(fx,fy-2,3,3);ctx.fillStyle="#f4e7b0";ctx.fillRect(fx,fy,2,2)}
-  if(hash(tx+53,ty-9)>.982){ctx.fillStyle="#35434a";ctx.fillRect(x+31,y+29,8,6);ctx.fillStyle="#718078";ctx.fillRect(x+32,y+28,5,3)}
+ const h=hash(tx,ty),v=hash(tx+31,ty-17),forest=tx<18,highland=tx>55,bank=Math.abs(ty-riverRow(tx))===2;
+ if(isWater(tx,ty)){const pond=isPond(tx,ty),edge=pond?pondDistance(tx,ty)>.78:Math.abs(ty-riverRow(tx))===1;ctx.fillStyle=edge?"#71805f":(pond?"#315f68":"#326d79");ctx.fillRect(x,y,TILE+1,TILE+1);ctx.fillStyle=pond?"#5b9290":"#4d8990";if(h>.35)ctx.fillRect(x+5+(v*18|0),y+9+(h*20|0),17,3);if(v>.76)ctx.fillRect(x+27,y+31,9,2);if(edge){ctx.fillStyle="#a5a078";ctx.fillRect(x,y,TILE,3);if(h>.45){ctx.fillStyle="#66865f";ctx.fillRect(x+8,y+5,7,3)}}return}
+ ctx.fillStyle=bank?"#71845a":forest?(h>.5?"#355f43":"#3d6c48"):highland?(h>.5?"#687b55":"#74845b"):(h>.5?"#477d55":"#42764f");ctx.fillRect(x,y,TILE+1,TILE+1);
+ if(highland&&v>.62){ctx.fillStyle="#89916b";ctx.fillRect(x+8,y+7,27,8);ctx.fillStyle="#a5a17a";ctx.fillRect(x+13,y+7,15,3)}
+ if(v>.62){ctx.fillStyle=forest?"#294d38":"#355f43";ctx.fillRect(x+5+(v*19|0),y+7+(h*21|0),10,5);ctx.fillStyle="#56885a";ctx.fillRect(x+8+(h*17|0),y+9+(v*18|0),5,3)}
+ if(hash(tx+7,ty+29)>(forest?.73:.79)){ctx.fillStyle=forest?"#6d9858":"#82a968";ctx.fillRect(x+12,y+30,2,5);ctx.fillRect(x+15,y+27,2,6);ctx.fillRect(x+18,y+31,2,4)}
+ const flower=hash(tx-13,ty+41);if(flower>(forest?.975:.965)){const fx=x+12+(flower*23|0),fy=y+12+(h*20|0);ctx.fillStyle="#2e583b";ctx.fillRect(fx,fy+2,2,5);ctx.fillStyle=flower>.985?"#e9c6a4":"#e7d58d";ctx.fillRect(fx-2,fy,3,3);ctx.fillRect(fx+2,fy,3,3);ctx.fillRect(fx,fy-2,3,3);ctx.fillStyle="#f4e7b0";ctx.fillRect(fx,fy,2,2)}
+ if(bank&&hash(tx+19,ty+3)>.55){ctx.fillStyle="#a1a078";ctx.fillRect(x+6,y+6,5,4);ctx.fillStyle="#4b744c";ctx.fillRect(x+33,y+34,8,5)}
+ if(hash(tx+53,ty-9)>.982){ctx.fillStyle="#35434a";ctx.fillRect(x+31,y+29,8,6);ctx.fillStyle="#718078";ctx.fillRect(x+32,y+28,5,3)}
+}
+function drawBridge(){
+ const cx=MAP_W*TILE/2,ry=riverRow(Math.floor(MAP_W/2))*TILE;
+ ctx.fillStyle="#253a3a";ctx.fillRect(cx-82,ry-77,164,154);ctx.fillStyle="#795b3e";ctx.fillRect(cx-76,ry-72,152,144);ctx.fillStyle="#a17a50";ctx.fillRect(cx-70,ry-68,140,136);
+ for(let yy=ry-64;yy<ry+68;yy+=14){ctx.fillStyle="#614a38";ctx.fillRect(cx-70,yy,140,3);ctx.fillStyle="#c19a67";ctx.fillRect(cx-68,yy+4,136,2)}
+ ctx.fillStyle="#4c4034";ctx.fillRect(cx-78,ry-73,7,146);ctx.fillRect(cx+71,ry-73,7,146);
+ for(let yy=ry-65;yy<ry+70;yy+=22){ctx.fillStyle="#d1ad76";ctx.fillRect(cx-80,yy,11,7);ctx.fillRect(cx+69,yy,11,7)}
+ ctx.fillStyle="#e1c18b";ctx.fillRect(cx-73,ry-69,4,132);ctx.fillRect(cx+69,ry-69,4,132);
+}
+function drawHighland(tx,ty){
+ const x=tx*TILE-camera.x,y=ty*TILE-camera.y,h=hash(tx+91,ty-33);
+ if(tx<57||tx>69||ty<4||ty>49||h<.965||isRoad(tx*TILE+24,ty*TILE+24))return;
+ ctx.fillStyle="#344a3d55";ctx.beginPath();ctx.ellipse(x+25,y+40,30,10,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#788765";ctx.fillRect(x+7,y+24,34,13);ctx.fillStyle="#9a9b76";ctx.fillRect(x+13,y+20,23,8);ctx.fillStyle="#b9b08a";ctx.fillRect(x+19,y+17,10,5);
 }
 function drawBuilding(b){
  const x=Math.round(b.x-camera.x),y=Math.round(b.y-camera.y),w=b.w,h=b.h;
@@ -155,8 +173,11 @@ function render(){ctx.clearRect(0,0,viewW,viewH);let sx=Math.max(0,Math.floor(ca
    ctx.fillStyle="#d0bd96";for(let xx=s.x+12;xx<s.x+s.w;xx+=46)ctx.fillRect(xx-camera.x,s.y+s.h/2-2-camera.y,22,4);
   }
  }
+ // Highland outcrops and a timber crossing add a distinct landscape silhouette.
+ for(let ty=sy;ty<ey;ty++)for(let tx=sx;tx<ex;tx++)drawHighland(tx,ty);
+ drawBridge();
  // Trees and scattered low vegetation, seeded by map tile for stable placement.
- for(let ty=sy;ty<ey;ty++)for(let tx=sx;tx<ex;tx++)if(hash(tx,ty)>.91&&!isRoad(tx*TILE+24,ty*TILE+24)){
+ for(let ty=sy;ty<ey;ty++)for(let tx=sx;tx<ex;tx++)if(hash(tx,ty)>(tx<18?.87:.91)&&!isWater(tx,ty)&&!isRoad(tx*TILE+24,ty*TILE+24)){
   const x=tx*TILE+24-camera.x,y=ty*TILE+24-camera.y;
   if(x>-42&&x<viewW+42&&y>-45&&y<viewH+45)drawTree(x,y);
  }
