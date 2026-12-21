@@ -40,3 +40,17 @@
 .game-sidebar .side-title{letter-spacing:.16em;color:#e3c17b}
 button{ -webkit-tap-highlight-color:transparent}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* Story dialogue: original bottom-screen RPG conversation layout. */
+.interaction-panel{top:auto;bottom:22px;left:50%;transform:translateX(-50%);width:min(920px,calc(100% - 34px));max-height:46%;padding:17px 20px;border:3px solid #a68a59;border-radius:4px;background:linear-gradient(180deg,#263d4bfa,#142531fc);box-shadow:0 0 0 3px #101820dd,0 12px 45px #000b}
+.interaction-panel:has(.terraria-dialog){width:min(960px,calc(100% - 34px));min-height:170px}
+.terraria-dialog{display:grid;grid-template-columns:112px minmax(0,1fr);gap:17px;align-items:stretch}
+.terraria-portrait{display:grid;place-items:center;min-height:125px;background:linear-gradient(145deg,#435968,#263946);border:3px solid #8e7953;box-shadow:inset 0 0 0 3px #172630;font-size:58px}
+.terraria-talk{display:flex;flex-direction:column;min-width:0}
+.terraria-name{font-weight:900;color:#f0d18a;font-size:14px;padding:2px 0 9px;border-bottom:1px solid #d2b57955}
+.terraria-name small{font-weight:500;color:#b8c6ca;font-size:10px}
+.terraria-line{padding:12px 2px;color:#eef3ed;font-size:13px;line-height:1.65;white-space:pre-line;flex:1}
+.terraria-actions{display:flex;flex-wrap:wrap;gap:5px;padding-top:7px;border-top:1px solid #d2b57955}
+.terraria-actions .game-btn{margin:0}
+.interaction-panel:has(.terraria-dialog) .panel-close{z-index:2}
+@media(max-width:600px){.interaction-panel{bottom:8px;max-height:58%;padding:12px}.terraria-dialog{grid-template-columns:64px minmax(0,1fr);gap:10px}.terraria-portrait{min-height:88px;font-size:36px}.terraria-name{font-size:12px}.terraria-line{font-size:11px;padding:8px 0}.terraria-actions .game-btn{font-size:9px;padding:8px}.interaction-panel:has(.terraria-dialog){min-height:145px}}
