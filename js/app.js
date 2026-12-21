@@ -83,17 +83,46 @@ function drawNpc(n){
  ctx.font="bold 10px Manrope";ctx.fillStyle="#fff";ctx.shadowColor="#111";ctx.shadowBlur=4;ctx.fillText(n.name,x,y-23);ctx.shadowBlur=0;ctx.textAlign="left";
 }
 function drawPlayer(){
- const x=Math.round(player.x-camera.x),y=Math.round(player.y-camera.y),step=Math.sin(player.walk||0)*2;
- ctx.fillStyle="#111a1b99";ctx.fillRect(x-14,y+17,28,6);
- // Boots, coat, shoulder highlights and face.
- ctx.fillStyle="#222b37";ctx.fillRect(x-9,y+23+step,7,10);ctx.fillRect(x+2,y+23-step,7,10);
- ctx.fillStyle="#284a64";ctx.fillRect(x-11,y+5,22,21);
- ctx.fillStyle="#477795";ctx.fillRect(x-8,y+7,6,13);
- ctx.fillStyle="#d7bd85";ctx.fillRect(x-12,y+5,24,5);
- ctx.fillStyle="#d7a77e";ctx.fillRect(x-9,y-12,18,18);
- ctx.fillStyle="#342a2b";ctx.fillRect(x-10,y-15,20,6);ctx.fillRect(x-11,y-10,4,7);
- ctx.fillStyle="#f0d7b4";ctx.fillRect(x-5,y-5,3,2);ctx.fillRect(x+3,y-5,3,2);
- ctx.fillStyle="#d9c18c";ctx.fillRect(x-2,y+10,4,12);
+ const x=Math.round(player.x-camera.x),y=Math.round(player.y-camera.y);
+ const dir=player.dir||"down",moving=!!(keys.ArrowLeft||keys.ArrowRight||keys.ArrowUp||keys.ArrowDown||keys.a||keys.d||keys.w||keys.s||moveTouch.left||moveTouch.right||moveTouch.up||moveTouch.down);
+ const phase=player.walk||0,bob=moving?Math.abs(Math.sin(phase*2))*1.6:Math.sin(Date.now()/520)*.55;
+ const swing=moving?Math.sin(phase)*3:0;
+ const px=(ox,oy,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x+ox),Math.round(y+oy+bob),w,h)};
+ // Ground anchor and soft pixel shadow.
+ ctx.fillStyle="#10191bb0";ctx.beginPath();ctx.ellipse(x,y+21,15,5,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="#26343a";ctx.fillRect(x-10,y+18,20,3);
+ // Boots and legs change silhouette with the walking cycle.
+ const legA=moving?swing:0,legB=moving?-swing:0;
+ if(dir==="up"){
+   px(-9,12+legA,7,9,"#29313b");px(2,12+legB,7,9,"#29313b");
+   px(-11,-1,22,20,"#31556a");px(-8,1,16,15,"#477c91");
+   px(-7,-16,14,16,"#49352f");px(-10,-13,20,9,"#60453a");px(-7,-19,14,6,"#765344");
+   px(-12,-4,5,10,"#49352f");px(7,-4,5,10,"#49352f");
+   px(-8,-2,16,5,"#b58a54");px(-4,2,8,7,"#263e4d");
+ }else if(dir==="left"||dir==="right"){
+   const flip=dir==="left"?1:-1;
+   px(-8,18+legA,7,9,"#29313b");px(1,18+legB,7,9,"#29313b");
+   px(-10,3,20,18,"#31556a");px(-8,4,14,14,"#477c91");
+   px(-12,5,5,12,"#d4ad79");px(7,6,5,10,"#31556a");
+   px(-8,-14,16,17,"#d9b18a");px(-10,-17,18,8,"#49352f");
+   px(flip===1?-10:3,-10,7,6,"#60453a");px(flip===1?-3:2,-7,3,3,"#342b2b");
+   px(flip===1?-8:3,-3,3,2,"#f4e5c7");
+   px(-11,1,19,4,"#b58a54");px(flip===1?3:-6,8,4,8,"#d9b66f");
+ }else{
+   px(-9,18+legA,7,9,"#29313b");px(2,18+legB,7,9,"#29313b");
+   px(-12,3,24,18,"#31556a");px(-9,5,18,13,"#477c91");
+   px(-15,6,5,12,"#d9b18a");px(10,6,5,12,"#d9b18a");
+   px(-10,-15,20,19,"#d9b18a");
+   px(-11,-18,22,8,"#49352f");px(-12,-12,5,9,"#49352f");px(7,-12,5,9,"#49352f");
+   px(-8,-8,5,4,"#60453a");px(3,-8,5,4,"#60453a");
+   px(-6,-5,3,3,"#352b2a");px(4,-5,3,3,"#352b2a");
+   px(-3,0,6,2,"#9c665d");
+   px(-12,2,24,5,"#b58a54");px(-3,7,6,12,"#d9b66f");
+   px(-4,9,8,3,"#f0d28b");
+ }
+ // Small shoulder cape and bright academy clasp, visible from every direction.
+ if(dir!=="up"){px(-13,4,4,10,"#263e4d");px(9,4,4,10,"#263e4d");}
+ px(-2,3,4,4,"#f0d28b");
 }
 function render(){ctx.clearRect(0,0,viewW,viewH);let sx=Math.max(0,Math.floor(camera.x/TILE)-1),ex=Math.min(MAP_W,Math.ceil((camera.x+viewW)/TILE)+1),sy=Math.max(0,Math.floor(camera.y/TILE)-1),ey=Math.min(MAP_H,Math.ceil((camera.y+viewH)/TILE)+1);for(let ty=sy;ty<ey;ty++)for(let tx=sx;tx<ex;tx++){let x=tx*TILE-camera.x,y=ty*TILE-camera.y;ctx.fillStyle=hash(tx,ty)>.5?"#477d55":"#42764f";ctx.fillRect(x,y,TILE+1,TILE+1);if(hash(tx+9,ty+3)>.84){ctx.fillStyle="#78a96b";ctx.fillRect(x+8,y+12,3,3)}}for(const s of streets){ctx.fillStyle="#b6a17b";ctx.fillRect(s.x-camera.x,s.y-camera.y,s.w,s.h);ctx.fillStyle="#d4c29c";if(s.h>s.w){for(let y=s.y+10;y<s.y+s.h;y+=42)ctx.fillRect(s.x+s.w/2-2-camera.x,y-camera.y,4,22)}else for(let x=s.x+10;x<s.x+s.w;x+=42)ctx.fillRect(x-camera.x,s.y+s.h/2-2-camera.y,22,4)}for(let ty=sy;ty<ey;ty++)for(let tx=sx;tx<ex;tx++){if(hash(tx,ty)>.91&&!isRoad(tx*TILE+24,ty*TILE+24)){let x=tx*TILE+24-camera.x,y=ty*TILE+24-camera.y;if(x>-40&&x<viewW+40&&y>-40&&y<viewH+40)drawTree(x,y)}}buildings.forEach(drawBuilding);npcs.forEach(drawNpc);drawPlayer();
  // Subtle atmospheric dusk tint, edge vignette and sparse firefly pixels.
