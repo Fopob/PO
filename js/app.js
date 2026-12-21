@@ -75,33 +75,90 @@ function drawHighland(tx,ty){
 }
 function drawBuilding(b){
  const x=Math.round(b.x-camera.x),y=Math.round(b.y-camera.y),w=b.w,h=b.h;
- // Ground shadow and stone foundation.
- ctx.fillStyle="#101b1b88";ctx.fillRect(x+10,y+h-2,w,13);
- ctx.fillStyle="#26343a";ctx.fillRect(x-3,y+22,w+6,h-15);
- ctx.fillStyle=b.color;ctx.fillRect(x,y+24,w,h-29);
- ctx.fillStyle="#ffffff18";ctx.fillRect(x+5,y+30,w-10,5);
- ctx.fillStyle="#5b5148";ctx.fillRect(x-8,y+28,w+16,8);
- // Roof: layered silhouette, fascia and pixel highlights.
- ctx.fillStyle="#202b35";ctx.beginPath();ctx.moveTo(x-17,y+34);ctx.lineTo(x+w/2,y-31);ctx.lineTo(x+w+17,y+34);ctx.closePath();ctx.fill();
- ctx.fillStyle=b.roof;ctx.beginPath();ctx.moveTo(x-11,y+30);ctx.lineTo(x+w/2,y-25);ctx.lineTo(x+w+11,y+30);ctx.closePath();ctx.fill();
- ctx.fillStyle="#ffffff24";ctx.beginPath();ctx.moveTo(x+w/2,y-20);ctx.lineTo(x+w/2+5,y-14);ctx.lineTo(x+w-4,y+27);ctx.lineTo(x+w-15,y+27);ctx.closePath();ctx.fill();
- ctx.fillStyle="#d8bd83";ctx.fillRect(x-8,y+31,w+16,5);
- // Windows with deep frames, mullions and warm interior glow.
+ const palettes={
+  academy:{wall:"#b99a70",light:"#d8bc8c",dark:"#796044",stone:"#6e6252",roof:"#704750",tile:"#a66b62",trim:"#e2c99a"},
+  court:{wall:"#b9b8a5",light:"#dedbc5",dark:"#777b75",stone:"#77796e",roof:"#526778",tile:"#718b98",trim:"#e3d8b8"},
+  police:{wall:"#8299a7",light:"#b2c3c9",dark:"#506b7a",stone:"#53636a",roof:"#3d596d",tile:"#55758a",trim:"#d2dce0"},
+  prosecutor:{wall:"#c5a66f",light:"#dfc58e",dark:"#826b49",stone:"#74624b",roof:"#5e554a",tile:"#80705c",trim:"#ead4a2"},
+  library:{wall:"#a98c70",light:"#c9aa87",dark:"#705844",stone:"#65574c",roof:"#65516a",tile:"#806b83",trim:"#ddc09a"},
+  investigation:{wall:"#879b89",light:"#b5c5a9",dark:"#536d5b",stone:"#596b5d",roof:"#526a59",tile:"#718c70",trim:"#d4d7b4"},
+  guard:{wall:"#a18f70",light:"#c6b28b",dark:"#665a49",stone:"#655b4c",roof:"#514b43",tile:"#74695a",trim:"#dfc99a"}
+ };
+ const p=palettes[b.kind]||palettes.academy;
+ // Deep contact shadow, stepped foundation and individual masonry blocks.
+ ctx.fillStyle="#101b1bcc";ctx.fillRect(x+10,y+h-1,w,15);
+ ctx.fillStyle="#26343a";ctx.fillRect(x-4,y+22,w+8,h-13);
+ ctx.fillStyle=p.stone;ctx.fillRect(x-2,y+h-28,w+4,18);
+ for(let row=0;row<2;row++)for(let col=-1;col<w/29+1;col++){
+  const bx=x+col*29+(row%2?7:0),by=y+h-27+row*9;
+  ctx.fillStyle=hash(col+Math.floor(b.x/29),row+Math.floor(b.y/9))>.5?"#ffffff19":"#10182025";
+  ctx.fillRect(bx,by,24,5);ctx.fillStyle="#d7c39a30";ctx.fillRect(bx+2,by,17,1);
+ }
+ // Main plaster facade with a gentle light-to-shadow gradient.
+ const wall=ctx.createLinearGradient(x,y+24,x+w,y+h-30);wall.addColorStop(0,p.light);wall.addColorStop(.48,p.wall);wall.addColorStop(1,p.dark);
+ ctx.fillStyle=wall;ctx.fillRect(x,y+24,w,h-52);
+ // Fine stucco grain and occasional darker repair marks; fixed to building coordinates.
+ for(let i=0;i<Math.floor(w*h/190);i++){
+  const gx=x+5+hash(i+Math.floor(b.x),Math.floor(b.y)+11)* (w-10);
+  const gy=y+31+hash(i+Math.floor(b.y),Math.floor(b.x)+37)*(h-65);
+  ctx.fillStyle=i%3===0?"#f5e4bd20":"#332c2520";ctx.fillRect(gx,gy,i%5===0?4:2,2);
+ }
+ // Corner quoins, vertical pilasters and a projecting cornice.
+ ctx.fillStyle=p.dark;
+ ctx.fillRect(x+5,y+31,7,h-62);ctx.fillRect(x+w-12,y+31,7,h-62);
+ ctx.fillStyle=p.trim;ctx.fillRect(x+13,y+32,3,h-63);ctx.fillRect(x+w-16,y+32,3,h-63);
+ ctx.fillStyle="#4a4036";ctx.fillRect(x-8,y+27,w+16,9);
+ ctx.fillStyle=p.trim;ctx.fillRect(x-7,y+27,w+14,3);ctx.fillRect(x-4,y+35,w+8,2);
+ // Roof silhouette and clipped, individually shaded roof tiles.
+ ctx.fillStyle="#202b35";ctx.beginPath();ctx.moveTo(x-18,y+34);ctx.lineTo(x+w/2,y-34);ctx.lineTo(x+w+18,y+34);ctx.closePath();ctx.fill();
+ ctx.save();ctx.beginPath();ctx.moveTo(x-12,y+30);ctx.lineTo(x+w/2,y-28);ctx.lineTo(x+w+12,y+30);ctx.closePath();ctx.clip();
+ ctx.fillStyle=p.roof;ctx.fillRect(x-20,y-35,w+40,72);
+ for(let row=0;row<9;row++){
+  const yy=y-27+row*7,spread=Math.max(0,Math.min(w/2+14,(yy-(y-28))*1.12));
+  for(let col=-1;col<w/24+2;col++){
+   const xx=x+w/2-spread+col*24+(row%2?12:0);
+   ctx.fillStyle=(row+col)%3===0?p.tile:(row+col)%3===1?"#ffffff17":"#10182025";
+   ctx.fillRect(xx,yy,22,5);ctx.fillStyle="#f1d5a022";ctx.fillRect(xx+2,yy,15,1);
+  }
+ }
+ ctx.restore();
+ // Roof edge, fascia boards, end caps and ridge line.
+ ctx.strokeStyle="#292d31";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(x-14,y+31);ctx.lineTo(x+w/2,y-29);ctx.lineTo(x+w+14,y+31);ctx.stroke();
+ ctx.strokeStyle=p.trim;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x-10,y+29);ctx.lineTo(x+w/2,y-25);ctx.lineTo(x+w+10,y+29);ctx.stroke();
+ ctx.fillStyle="#463a36";ctx.fillRect(x-10,y+30,w+20,7);ctx.fillStyle=p.trim;ctx.fillRect(x-8,y+30,w+16,2);
+ ctx.fillStyle="#d8bd83";ctx.fillRect(x+w/2-3,y-30,6,6);
+ // Recessed windows with stone lintels, wooden frames, shutters and glass reflections.
  const cols=Math.max(2,Math.floor(w/76));
  for(let row=0;row<2;row++)for(let i=0;i<cols;i++){
-  const wx=x+20+i*((w-48)/(cols-1)),wy=y+59+row*48;
-  ctx.fillStyle="#28343b";ctx.fillRect(wx-2,wy-2,27,34);
-  ctx.fillStyle="#d6b66f";ctx.fillRect(wx,wy,23,30);
-  ctx.fillStyle="#f8dfa0";ctx.fillRect(wx+3,wy+3,7,22);
-  ctx.fillStyle="#8b7758";ctx.fillRect(wx+10,wy,2,30);ctx.fillRect(wx,wy+14,23,2);
+  const wx=x+20+i*((w-48)/(cols-1)),wy=y+58+row*48;
+  ctx.fillStyle="#403b36";ctx.fillRect(wx-4,wy-5,31,38);
+  ctx.fillStyle=p.trim;ctx.fillRect(wx-2,wy-3,27,34);
+  ctx.fillStyle="#263b49";ctx.fillRect(wx,wy,23,30);
+  ctx.fillStyle=row===0?"#e8c98a":"#d6b879";ctx.fillRect(wx+2,wy+2,19,26);
+  ctx.fillStyle="#f9e8b6";ctx.fillRect(wx+4,wy+3,6,21);
+  ctx.fillStyle="#9c7654";ctx.fillRect(wx+10,wy,2,30);ctx.fillRect(wx,wy+14,23,2);
+  ctx.fillStyle="#ffffff55";ctx.fillRect(wx+4,wy+3,2,9);
+  ctx.fillStyle=p.dark;ctx.fillRect(wx-5,wy-2,4,31);ctx.fillRect(wx+24,wy-2,4,31);
+  ctx.fillStyle=p.trim;ctx.fillRect(wx-5,wy-4,4,3);ctx.fillRect(wx+24,wy-4,4,3);
+  ctx.fillStyle="#4b4036";ctx.fillRect(wx-5,wy+30,33,3);
  }
- // Entrance, steps and sign.
- ctx.fillStyle="#312d31";ctx.fillRect(x+w/2-21,y+h-61,42,61);
- ctx.fillStyle="#785b43";ctx.fillRect(x+w/2-16,y+h-56,32,56);
- ctx.fillStyle="#e9c982";ctx.fillRect(x+w/2+8,y+h-31,3,3);
- ctx.fillStyle="#8e8b7b";ctx.fillRect(x+w/2-27,y+h-4,54,6);
- ctx.fillStyle="#fff0c4";ctx.font="bold 13px Manrope";ctx.textAlign="center";
- ctx.shadowColor="#111";ctx.shadowBlur=5;ctx.fillText(b.icon+" "+b.label,x+w/2,y+h+23);ctx.shadowBlur=0;ctx.textAlign="left";
+ // Central entrance with carved surround, transom and broad stone steps.
+ ctx.fillStyle="#3a302d";ctx.fillRect(x+w/2-25,y+h-64,50,64);
+ ctx.fillStyle=p.trim;ctx.fillRect(x+w/2-22,y+h-62,44,4);
+ ctx.fillStyle="#604936";ctx.fillRect(x+w/2-18,y+h-57,36,57);
+ ctx.fillStyle="#2c3a40";ctx.fillRect(x+w/2-13,y+h-51,26,51);
+ ctx.fillStyle="#a17b50";ctx.fillRect(x+w/2-2,y+h-50,3,49);
+ ctx.fillStyle="#e9c982";ctx.fillRect(x+w/2+7,y+h-31,4,4);
+ ctx.fillStyle="#e7d5ad";ctx.fillRect(x+w/2-13,y+h-58,26,5);
+ ctx.fillStyle="#8e8b7b";ctx.fillRect(x+w/2-32,y+h-5,64,7);ctx.fillRect(x+w/2-27,y+h-10,54,5);
+ ctx.fillStyle="#d8d0b4";ctx.fillRect(x+w/2-25,y+h-10,50,2);
+ // Building-specific sign plaque and emblem.
+ ctx.fillStyle="#403b32";ctx.fillRect(x+w/2-31,y+38,62,15);
+ ctx.fillStyle=p.trim;ctx.fillRect(x+w/2-29,y+40,58,11);
+ ctx.fillStyle="#3d3932";ctx.font="bold 9px Manrope";ctx.textAlign="center";ctx.fillText(b.label,x+w/2,y+49);
+ ctx.fillStyle="#f0d99c";ctx.fillRect(x+w/2-4,y+57,8,2);
+ // Caption remains outside the building silhouette.
+ ctx.fillStyle="#fff0c4";ctx.font="bold 13px Manrope";ctx.textAlign="center";ctx.shadowColor="#111";ctx.shadowBlur=5;ctx.fillText(b.icon+" "+b.label,x+w/2,y+h+23);ctx.shadowBlur=0;ctx.textAlign="left";
 }
 function drawNpc(n){
  const x=Math.round(n.x-camera.x),y=Math.round(n.y-camera.y);
