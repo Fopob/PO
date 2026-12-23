@@ -54,3 +54,8 @@ button{ -webkit-tap-highlight-color:transparent}
 .terraria-actions .game-btn{margin:0}
 .interaction-panel:has(.terraria-dialog) .panel-close{z-index:2}
 @media(max-width:600px){.interaction-panel{bottom:8px;max-height:58%;padding:12px}.terraria-dialog{grid-template-columns:64px minmax(0,1fr);gap:10px}.terraria-portrait{min-height:88px;font-size:36px}.terraria-name{font-size:12px}.terraria-line{font-size:11px;padding:8px 0}.terraria-actions .game-btn{font-size:9px;padding:8px}.interaction-panel:has(.terraria-dialog){min-height:145px}}
+
+/* Dialogue usability and keyboard focus. */
+.interaction-panel:focus-within{outline:2px solid #d5b77b;outline-offset:2px}
+.terraria-actions .game-btn:focus-visible,.interaction-panel button:focus-visible{outline:2px solid #f4d18c;outline-offset:2px}
+@media(max-height:520px){.interaction-panel{max-height:70%;padding:10px 14px}.interaction-panel:has(.terraria-dialog){min-height:120px}.terraria-portrait{min-height:82px}}
