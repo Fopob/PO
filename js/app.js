@@ -370,5 +370,9 @@ function npcDialog(n){
  showPanel('<div class="terraria-dialog"><div class="terraria-portrait">'+n.emoji+'</div><div class="terraria-talk"><div class="terraria-name">'+escapeHtml(n.name)+' <small>· '+escapeHtml(n.role)+'</small></div><div class="terraria-line">'+escapeHtml(line)+'</div><div class="terraria-actions">'+actions+'</div></div></div>');
 }
 
+// Migrate saves created by the first one-ticket-per-chapter campaign.
+const firstIncompleteChapter=storyChapters.findIndex(ch=>data.some(q=>q[3]===ch.group&&!state.done.includes(q[0])));
+state.storyStage=firstIncompleteChapter<0?storyChapters.length:firstIncompleteChapter;
+if(state.activeQuest?.story&&currentChapter()?.group!==state.activeQuest.group)state.activeQuest=null;
 // Restore the current campaign objective when loading an existing save.
 updateQuestPanel();
